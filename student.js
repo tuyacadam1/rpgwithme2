@@ -1182,16 +1182,18 @@
     }
 
     row.innerHTML = cards.map(c => {
-      const a = c.asset;
-      const isSelected = hero.avatar.equippedChar === c.id;
-      return `
-        <div class="char-card rarity-${escHtml(a.rarity)} ${isSelected ? 'active' : ''}" onclick="equipCharacter('${escHtml(c.id)}')">
-          <div class="char-thumb" style="${getThumbSpriteStyle(a)}"></div>
-          <div style="font-size:10px; font-weight:800; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(a.name)}</div>
-          <div style="font-size:9px; color:var(--gold);">★${c.stars} (${RARITY_MULT[a.rarity]}x)</div>
-        </div>
-      `;
-    }).join('');
+  const a = c.asset;
+  const isSelected = hero.avatar.equippedChar === c.id;
+  const cp = getHeroCP(c.id);
+  return `
+    <div class="char-card rarity-${escHtml(a.rarity)} ${isSelected ? 'active' : ''}" onclick="equipCharacter('${escHtml(c.id)}')">
+      <div class="char-thumb" style="${getThumbSpriteStyle(a)}"></div>
+      <div style="font-size:10px; font-weight:800; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(a.name)}</div>
+      <div style="font-size:9px; color:var(--gold);">★${c.stars} (${RARITY_MULT[a.rarity]}x)</div>
+      <div style="font-size:9px; color:#38bdf8; font-weight:800;">⚔️ ${cp.toLocaleString()}</div>
+    </div>
+  `;
+}).join('');
   }
 
   function openCollection() {
@@ -1247,27 +1249,34 @@
     document.getElementById('collection-modal').classList.add('hidden');
   }
 
-  // --- 6. COMBAT POWER & STATS ---
-  function getTotalCP() {
-    enforceClientIntegrity();
-    const charObj = getEquippedCharacterObj();
-    if (!charObj) return 0;
+ // --- 6. COMBAT POWER & STATS ---
+function getHeroCP(assetId) {
+  enforceClientIntegrity();
+  if (!assetId) return 0;
 
-    const s = hero.stats;
-    let base = (s.str * 15) + (s.agi * 12) + (s.vit * 12) + (s.int * 15);
-    VALID_GEAR_SLOTS.forEach(slot => {
-      const item = hero.equipped[slot];
-      if (item && isValidGearItem(item)) {
-        base += (Number(item.power) * 10);
-      }
-    });
+  const charObj = (hero.assets || []).find(a => a.type === 'character' && String(a.assetId) === String(assetId));
+  if (!charObj) return 0;
 
-    const unlockedEntry = hero.avatar.unlockedChars.find(u => u.id === charObj.assetId);
-    const stars = unlockedEntry ? Math.max(1, Number(unlockedEntry.stars) || 1) : 1;
-    const mult = (RARITY_MULT[charObj.rarity] || 1.0) + ((stars - 1) * 0.1);
+  const s = hero.stats;
+  let base = (s.str * 15) + (s.agi * 12) + (s.vit * 12) + (s.int * 15);
+  VALID_GEAR_SLOTS.forEach(slot => {
+    const item = hero.equipped[slot];
+    if (item && isValidGearItem(item)) {
+      base += (Number(item.power) * 10);
+    }
+  });
 
-    return Math.floor(base * mult);
-  }
+  const unlockedEntry = hero.avatar.unlockedChars.find(u => String(u.id) === String(charObj.assetId));
+  const stars = unlockedEntry ? Math.max(1, Number(unlockedEntry.stars) || 1) : 1;
+  const mult = (RARITY_MULT[charObj.rarity] || 1.0) + ((stars - 1) * 0.1);
+
+  return Math.floor(base * mult);
+}
+
+function getTotalCP() {
+  const charObj = getEquippedCharacterObj();
+  return charObj ? getHeroCP(charObj.assetId) : 0;
+}
 
   function renderStats() {
     enforceClientIntegrity();
