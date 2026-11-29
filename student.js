@@ -166,7 +166,32 @@
   let idleTurn = 'hero';
   let farmingFloor = 1;
   let autoClimbEnabled = true;
+  const TORII_BACKGROUNDS = [
+    './torii-bg.jpg',
+    './torii1-bg.jpg',
+    './torii2-bg.jpg',
+    './torii3-bg.jpg'
+  ];
+  let currentBgBlock = -1;
+  let currentBgUrl = TORII_BACKGROUNDS[0];
 
+  function updateArenaBackgroundForFloor(floor) {
+    const stageEl = document.getElementById('game-screen');
+    if (!stageEl) return;
+
+    const block = Math.floor(Math.max(1, Number(floor) || 1) / 10);
+    if (block !== currentBgBlock) {
+      currentBgBlock = block;
+      if (block === 0) {
+        currentBgUrl = TORII_BACKGROUNDS[0];
+      } else {
+        const choices = TORII_BACKGROUNDS.filter(bg => bg !== currentBgUrl);
+        currentBgUrl = choices[Math.floor(Math.random() * choices.length)];
+      }
+      stageEl.style.backgroundImage =
+        `linear-gradient(180deg, rgba(10, 6, 20, 0.76) 0%, rgba(10, 6, 20, 0.12) 32%, rgba(10, 6, 20, 0.18) 72%, rgba(8, 5, 16, 0.9) 100%), url('${currentBgUrl}')`;
+    }
+  }
   // --- LEADERBOARD, 3v3 PVP & GUILD STATE ---
   let mainLbMode = 'tower';
   let pvpPlayersCache = [];
@@ -1491,6 +1516,7 @@
     applyPortraitCloseup(enemyPort, enemy.asset);
 
     updateHPBars();
+    updateArenaBackgroundForFloor(farmingFloor);
   }
 function getFloorDropRatesClient(floor) {
     const fl = Math.max(1, Math.min(200, Math.floor(Number(floor) || 1)));
