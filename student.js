@@ -733,7 +733,7 @@
     if (drawerId === 'drawer-gacha' && isWeekendBoostActive()) {
       const logEl = document.getElementById('gacha-result-log');
       if (logEl && !logEl.innerHTML.trim()) {
-        logEl.innerHTML = `<span style="color:#fde047;">🔥 WEEKEND EVENT: 2x LUCK BOOST ACTIVE!</span>`;
+        logEl.innerHTML = `<span style="color:#fde047;">🔥 WEEKEND EVENT: 3x LUCK BOOST ACTIVE!</span>`;
       }
     }
   }
@@ -1066,7 +1066,7 @@
     else if (count === 5) btn5.innerText = "⏳ ...";
     else if (btn10) btn10.innerText = "⏳ ...";
 
-    showToast(isWeekendBoostActive() ? "🍀 Summoning (2x Weekend Luck)..." : "✨ Summoning...", "#9333ea");
+    showToast(isWeekendBoostActive() ? "🍀 Summoning (3x Weekend Luck)..." : "✨ Summoning...", "#9333ea");
 
     try {
       const json = await apiPost({
@@ -1083,7 +1083,7 @@
       invalidateCache(['tasks', 'pvp']);
 
       const refunded = Number(json.data.refundedPoints) || 0;
-      const luckBadge = isWeekendBoostActive() ? ` <b style="color:#fde047;">[🍀2x LUCK]</b>` : '';
+      const luckBadge = isWeekendBoostActive() ? ` <b style="color:#fde047;">[🍀3x LUCK]</b>` : '';
       const refundBadge = refunded > 0 ? ` <b style="color:#4ade80;">[♻️ +${refunded} Pts Refunded]</b>` : '';
       document.getElementById('gacha-result-log').innerHTML =
         `<span style="color:#e879f9;">🎉 ${escHtml(json.data.pullResults.join(' • '))}${luckBadge}${refundBadge}</span>`;
