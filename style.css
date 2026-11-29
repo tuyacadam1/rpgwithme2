@@ -133,6 +133,7 @@ body {
   background:
     linear-gradient(180deg, rgba(10, 6, 20, 0.76) 0%, rgba(10, 6, 20, 0.12) 32%, rgba(10, 6, 20, 0.18) 72%, rgba(8, 5, 16, 0.9) 100%),
     url('./torii-bg.jpg') center 68% / cover no-repeat fixed;
+  transition: background-image 0.6s ease-in-out;
   position: relative;
 }
 
