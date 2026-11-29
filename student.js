@@ -519,6 +519,20 @@
       });
     }
   }
+  let currentVoiceAudio = null;
+
+function playCharacterVoice(asset) {
+  if (!asset || !asset.meta || !asset.meta.voiceUrl) return;
+  try {
+    if (currentVoiceAudio) {
+      currentVoiceAudio.pause();
+      currentVoiceAudio.currentTime = 0;
+    }
+    currentVoiceAudio = new Audio(asset.meta.voiceUrl);
+    currentVoiceAudio.volume = 0.85;
+    currentVoiceAudio.play().catch(() => {});
+  } catch (_) {}
+}
 
   const EMPTY_SLOT_SILHOUETTE = "data:image/svg+xml;utf8," + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="40" r="18" fill="#334155"/><path d="M32,102 Q32,68 60,68 Q88,68 88,102 Z" fill="#334155"/><text x="60" y="55" text-anchor="middle" fill="#94a3b8" font-size="28" font-weight="bold">?</text></svg>`
