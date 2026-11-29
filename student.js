@@ -973,6 +973,7 @@ function playCharacterVoice(asset) {
         idleTurn = 'animating';
         heroSprite.classList.add('lunge-right');
         playAnimeSFX('slash');
+        if (isCrit && activeChar) playCharacterVoice(activeChar);
 
         triggerHeroAction(targetRow, frameMs, () => {
           heroSprite.classList.remove('lunge-right');
