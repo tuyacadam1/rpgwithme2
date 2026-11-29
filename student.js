@@ -2617,6 +2617,7 @@ rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
       mult = 2.3;
       row = 2;
       label = 'ULTIMATE';
+      playCharacterVoice(myU.asset);
     }
 
     playAnimeSFX('slash');
@@ -2692,6 +2693,7 @@ rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
       mult = 2.3;
       row = 2;
       label = 'ULTIMATE';
+      playCharacterVoice(oppU.asset);
     } else if (oppU.energy >= 25 && Math.random() < 0.65) {
       oppU.energy -= 25;
       mult = 1.55;
@@ -2699,7 +2701,6 @@ rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
     } else {
       oppU.energy = Math.min(100, oppU.energy + 15);
     }
-
     playPvpUnitAction('opp', row, () => {
       if (!pvpBattle) return;
       const mySprite = document.getElementById('pvp-sprite-my');
