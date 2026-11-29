@@ -205,9 +205,10 @@
         <span>Divine Pity: <b id="pity-div-text" style="color:#22d3ee;">0/100</b></span>
       </div>
 
-      <div class="btn-pair">
-        <button id="roll-1-btn" class="btn-primary" onclick="rollGacha(1)">🎲 1x Summon (5 Pts)</button>
-        <button id="roll-5-btn" class="btn-primary btn-gacha" onclick="rollGacha(5)">🌟 5x Summon (22 Pts)</button>
+      <div class="btn-pair" style="grid-template-columns: repeat(3, 1fr);">
+        <button id="roll-1-btn" class="btn-primary" onclick="rollGacha(1)">🎲 1x (5 Pts)</button>
+        <button id="roll-5-btn" class="btn-primary btn-gacha" onclick="rollGacha(5)">🌟 5x (22 Pts)</button>
+        <button id="roll-10-btn" class="btn-primary" style="background:linear-gradient(90deg,#f59e0b,#d97706); color:#000;" onclick="rollGacha(10)">🔥 10x (40 Pts)</button>
       </div>
 
       <div id="gacha-result-log" style="margin-top:10px; font-size:12px; font-weight:800; min-height:20px;"></div>
