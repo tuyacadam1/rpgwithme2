@@ -1052,16 +1052,19 @@
   let isRollingGacha = false;
   async function rollGacha(count) {
     if (isRollingGacha) return;
-    const cost = count === 5 ? 22 : 5;
+    const cost = count === 10 ? 40 : (count === 5 ? 22 : 5);
     if (hero.unspentPoints < cost) return alert(`Need ${cost} Class Points to summon!`);
 
     isRollingGacha = true;
     const btn1 = document.getElementById('roll-1-btn');
     const btn5 = document.getElementById('roll-5-btn');
+    const btn10 = document.getElementById('roll-10-btn');
     btn1.disabled = true;
     btn5.disabled = true;
-    if (count === 1) btn1.innerText = "⏳ Summoning...";
-    else btn5.innerText = "⏳ Summoning...";
+    if (btn10) btn10.disabled = true;
+    if (count === 1) btn1.innerText = "⏳ ...";
+    else if (count === 5) btn5.innerText = "⏳ ...";
+    else if (btn10) btn10.innerText = "⏳ ...";
 
     showToast(isWeekendBoostActive() ? "🍀 Summoning (2x Weekend Luck)..." : "✨ Summoning...", "#9333ea");
 
@@ -1096,8 +1099,9 @@
       alert("Summon Error: " + err.message);
     } finally {
       isRollingGacha = false;
-      btn1.innerText = "🎲 1x Summon (5 Pts)";
-      btn5.innerText = "🌟 5x Summon (22 Pts)";
+      btn1.innerText = "🎲 1x (5 Pts)";
+      btn5.innerText = "🌟 5x (22 Pts)";
+      if (btn10) btn10.innerText = "🔥 10x (40 Pts)";
       renderAll();
     }
   }
@@ -1552,6 +1556,8 @@ function getFloorDropRatesClient(floor) {
     // Inside renderAll() in student.js:
     document.getElementById('roll-1-btn').disabled = isRollingGacha || hero.unspentPoints < 5;
     document.getElementById('roll-5-btn').disabled = isRollingGacha || hero.unspentPoints < 22;
+    const roll10Btn = document.getElementById('roll-10-btn');
+    if (roll10Btn) roll10Btn.disabled = isRollingGacha || hero.unspentPoints < 40;
 
     renderUnlockedCharacters();
     renderSlots();
