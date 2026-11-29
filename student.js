@@ -1218,16 +1218,17 @@
         const thumbStyle = getThumbSpriteStyle(a);
 
         if (unlocked) {
-          return `
-            <div class="rpg-card rarity-${escHtml(a.rarity)}" onclick="equipCharacter('${escHtml(a.assetId)}'); closeCollection();"
-              style="text-align:center; padding:10px 6px; cursor:pointer; position:relative; ${isDeployed ? 'box-shadow:0 0 14px rgba(245,158,11,0.65); border-color:var(--gold);' : ''}">
-              ${isDeployed ? '<div style="position:absolute; top:4px; right:4px; background:var(--gold); color:#000; font-size:8px; font-weight:900; padding:1px 5px; border-radius:6px;">ACTIVE</div>' : ''}
-              <div style="width:68px; height:68px; margin:0 auto; ${thumbStyle}"></div>
-              <div style="font-size:11px; font-weight:800; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(a.name)}</div>
-              <div style="font-size:9px; color:var(--gold); font-weight:700;">[${escHtml(a.rarity)}] ★${unlocked.stars}</div>
-              <div style="font-size:9px; color:#4ade80; margin-top:2px;">${RARITY_MULT[a.rarity]}x Power</div>
-            </div>
-          `;
+  const cp = getHeroCP(a.assetId);
+  return `
+    <div class="rpg-card rarity-${escHtml(a.rarity)}" onclick="equipCharacter('${escHtml(a.assetId)}'); closeCollection();"
+      style="text-align:center; padding:10px 6px; cursor:pointer; position:relative; ${isDeployed ? 'box-shadow:0 0 14px rgba(245,158,11,0.65); border-color:var(--gold);' : ''}">
+      ${isDeployed ? '<div style="position:absolute; top:4px; right:4px; background:var(--gold); color:#000; font-size:8px; font-weight:900; padding:1px 5px; border-radius:6px;">ACTIVE</div>' : ''}
+      <div style="width:68px; height:68px; margin:0 auto; ${thumbStyle}"></div>
+      <div style="font-size:11px; font-weight:800; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(a.name)}</div>
+      <div style="font-size:9px; color:var(--gold); font-weight:700;">[${escHtml(a.rarity)}] ★${unlocked.stars}</div>
+      <div style="font-size:10px; color:#38bdf8; font-weight:900; margin-top:2px;">⚔️ ${cp.toLocaleString()} CP</div>
+    </div>
+  `;
         } else {
           return `
             <div class="rpg-card" style="text-align:center; padding:10px 6px; opacity:0.8; border-color:#1e293b; background:#090d16; position:relative;">
@@ -2275,37 +2276,41 @@ function getFloorDropRatesClient(floor) {
     const allChars = (hero.assets || []).filter(a => a.type === 'character');
 
     slotsEl.innerHTML = [0, 1, 2].map(i => {
-      const id = draftSquadIds[i];
-      const asset = allChars.find(a => a.assetId === id);
-      if (asset) {
-        return `
-          <div class="rpg-card rarity-${escHtml(asset.rarity)}" style="text-align:center; padding:8px; cursor:pointer;" onclick="toggleDraftSquad('${escHtml(id)}')">
-            <div style="width:52px; height:52px; margin:0 auto; ${getThumbSpriteStyle(asset)}"></div>
-            <div style="font-size:10px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(asset.name)}</div>
-            <div style="font-size:9px; color:#f87171;">✕ Remove</div>
-          </div>
-        `;
-      }
-      return `
-        <div class="rpg-card" style="text-align:center; padding:18px 6px; border-style:dashed; border-color:#475569; color:#cbd5e1; font-size:11px;">
-          Slot ${i + 1}<br>(Empty)
-        </div>
-      `;
-    }).join('');
+  const id = draftSquadIds[i];
+  const asset = allChars.find(a => a.assetId === id);
+  if (asset) {
+    const cp = getHeroCP(id);
+    return `
+      <div class="rpg-card rarity-${escHtml(asset.rarity)}" style="text-align:center; padding:8px; cursor:pointer;" onclick="toggleDraftSquad('${escHtml(id)}')">
+        <div style="width:52px; height:52px; margin:0 auto; ${getThumbSpriteStyle(asset)}"></div>
+        <div style="font-size:10px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(asset.name)}</div>
+        <div style="font-size:9px; color:#38bdf8; font-weight:800;">⚔️ ${cp.toLocaleString()} CP</div>
+        <div style="font-size:9px; color:#f87171;">✕ Remove</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="rpg-card" style="text-align:center; padding:18px 6px; border-style:dashed; border-color:#475569; color:#cbd5e1; font-size:11px;">
+      Slot ${i + 1}<br>(Empty)
+    </div>
+  `;
+}).join('');
 
-    rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
-      const asset = allChars.find(a => a.assetId === u.id);
-      if (!asset) return '';
-      const inSquad = draftSquadIds.includes(u.id);
-      return `
-        <div class="rpg-card rarity-${escHtml(asset.rarity)}" onclick="toggleDraftSquad('${escHtml(u.id)}')"
-          style="text-align:center; padding:8px 4px; cursor:pointer; ${inSquad ? 'border-color:#4ade80; box-shadow:0 0 10px rgba(74,222,128,0.45);' : ''}">
-          <div style="width:48px; height:48px; margin:0 auto; ${getThumbSpriteStyle(asset)}"></div>
-          <div style="font-size:10px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(asset.name)}</div>
-          <div style="font-size:9px; color:${inSquad ? '#4ade80' : 'var(--gold)'};">${inSquad ? '✓ IN SQUAD' : `★${u.stars}`}</div>
-        </div>
-      `;
-    }).join('');
+rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
+  const asset = allChars.find(a => a.assetId === u.id);
+  if (!asset) return '';
+  const inSquad = draftSquadIds.includes(u.id);
+  const cp = getHeroCP(u.id);
+  return `
+    <div class="rpg-card rarity-${escHtml(asset.rarity)}" onclick="toggleDraftSquad('${escHtml(u.id)}')"
+      style="text-align:center; padding:8px 4px; cursor:pointer; ${inSquad ? 'border-color:#4ade80; box-shadow:0 0 10px rgba(74,222,128,0.45);' : ''}">
+      <div style="width:48px; height:48px; margin:0 auto; ${getThumbSpriteStyle(asset)}"></div>
+      <div style="font-size:10px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(asset.name)}</div>
+      <div style="font-size:9px; color:#38bdf8; font-weight:800;">⚔️ ${cp.toLocaleString()} CP</div>
+      <div style="font-size:9px; color:${inSquad ? '#4ade80' : 'var(--gold)'};">${inSquad ? '✓ IN SQUAD' : `★${u.stars}`}</div>
+    </div>
+  `;
+}).join('');
   }
 
   function toggleDraftSquad(assetId) {
