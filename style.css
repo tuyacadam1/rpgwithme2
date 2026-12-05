@@ -472,6 +472,7 @@ body {
   image-rendering: pixelated;
   transition: transform 0.18s ease, filter 0.12s ease;
   z-index: 2;
+  clip-path: inset(0 7% 0 7%);
 }
 
 #pvp-sprite-opp,
