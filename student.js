@@ -241,7 +241,7 @@
     return day === 0 || day === 6;
   }
 
-  // --- AUTO-BOUNDING-BOX SPRITE ANALYZER ---
+ // --- AUTO-BOUNDING-BOX SPRITE ANALYZER (PER-CELL X & Y CENTERING) ---
   const spriteBoundsCache = {};
 
   function analyzeSpriteSheet(asset) {
@@ -252,7 +252,7 @@
 
     if (spriteBoundsCache[cacheKey]) return spriteBoundsCache[cacheKey];
 
-    const entry = { ready: false, rowMetrics: [] };
+    const entry = { ready: false, cellMetrics: [], rowMetrics: [] };
     spriteBoundsCache[cacheKey] = entry;
 
     const img = new Image();
@@ -273,59 +273,60 @@
         const cellH = h / rows;
 
         for (let r = 0; r < rows; r++) {
-          let minY = cellH;
-          let maxY = 0;
-          let foundAny = false;
-
+          entry.cellMetrics[r] = [];
           const startY = Math.floor(r * cellH);
           const endY = Math.min(h, Math.floor((r + 1) * cellH));
-          const imgData = ctx.getImageData(0, startY, w, endY - startY).data;
-          const rowHeightPx = endY - startY;
+          const rowH = endY - startY;
+          const rowData = ctx.getImageData(0, startY, w, rowH).data;
 
-          for (let y = 0; y < rowHeightPx; y++) {
-            for (let x = 0; x < w; x += 2) {
-              const alpha = imgData[(y * w + x) * 4 + 3];
-              if (alpha > 20) {
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
-                foundAny = true;
+          for (let c = 0; c < cols; c++) {
+            // Trim 2px inward from cell borders so adjacent sprite bleed is ignored
+            const padX = cols > 1 ? 2 : 0;
+            const padY = rows > 1 ? 2 : 0;
+            const cStartX = Math.min(w - 1, Math.floor(c * cellW) + padX);
+            const cEndX = Math.max(cStartX + 1, Math.min(w, Math.floor((c + 1) * cellW)) - padX);
+            const cStartY = padY;
+            const cEndY = Math.max(cStartY + 1, rowH - padY);
+
+            let minX = cEndX, maxX = cStartX, minY = cEndY, maxY = cStartY, found = false;
+
+            for (let y = cStartY; y < cEndY; y++) {
+              for (let x = cStartX; x < cEndX; x++) {
+                const alpha = rowData[(y * w + x) * 4 + 3];
+                if (alpha > 25) {
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                  found = true;
+                }
               }
             }
-          }
 
-          let f0MinX = cellW, f0MaxX = 0, f0MinY = cellH, f0MaxY = 0, f0Found = false;
-          const f0EndX = Math.min(w, Math.floor(cellW));
-          for (let y = 0; y < rowHeightPx; y++) {
-            for (let x = 0; x < f0EndX; x++) {
-              const alpha = imgData[(y * w + x) * 4 + 3];
-              if (alpha > 25) {
-                if (x < f0MinX) f0MinX = x;
-                if (x > f0MaxX) f0MaxX = x;
-                if (y < f0MinY) f0MinY = y;
-                if (y > f0MaxY) f0MaxY = y;
-                f0Found = true;
-              }
+            if (found && maxX > minX && maxY > minY) {
+              const contentW = maxX - minX;
+              const contentH = maxY - minY;
+              // Keep zoom >= 1.04 so adjacent columns/rows never bleed into the frame
+              const zoomX = cols > 1 ? Math.max(1.04, Math.min(1.45, cellW / (contentW * 1.12))) : 1.0;
+              const zoomY = rows > 1 ? Math.max(1.04, Math.min(1.45, cellH / (contentH * 1.12))) : 1.0;
+              const zoom = Math.min(zoomX, zoomY);
+
+              const centerXNorm = (((minX + maxX) * 0.5) - (c * cellW)) / cellW;
+              const centerYNorm = ((minY + maxY) * 0.5) / cellH;
+
+              const bodyH = Math.max(1, maxY - minY);
+              const faceCenterX = centerXNorm;
+              const faceCenterY = (minY + bodyH * 0.25) / cellH;
+              const faceZoom = Math.max(1.5, Math.min(2.6, (cellH / bodyH) * 1.65));
+
+              entry.cellMetrics[r][c] = { zoom, centerXNorm, centerYNorm, faceCenterX, faceCenterY, faceZoom };
+            } else {
+              entry.cellMetrics[r][c] = { zoom: 1.05, centerXNorm: 0.5, centerYNorm: 0.5, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
             }
           }
-
-          if (foundAny && maxY > minY) {
-            const contentHeight = maxY - minY;
-            const paddedHeight = Math.min(cellH, contentHeight * 1.18);
-            const zoom = Math.max(1.0, Math.min(1.45, cellH / paddedHeight));
-            const centerNorm = ((minY + maxY) * 0.5) / cellH;
-
-            const bodyH = f0Found ? Math.max(1, f0MaxY - f0MinY) : contentHeight;
-            const faceCenterX = f0Found ? ((f0MinX + f0MaxX) * 0.5) / cellW : 0.5;
-            const faceCenterY = f0Found
-              ? (f0MinY + bodyH * 0.25) / cellH
-              : (minY + contentHeight * 0.25) / cellH;
-            const faceZoom = Math.max(1.5, Math.min(2.6, (cellH / bodyH) * 1.65));
-
-            entry.rowMetrics[r] = { zoom, centerNorm, faceCenterX, faceCenterY, faceZoom };
-          } else {
-            entry.rowMetrics[r] = { zoom: 1.08, centerNorm: 0.48, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
-          }
+          entry.rowMetrics[r] = entry.cellMetrics[r][0];
         }
+
         entry.ready = true;
         if (hero) {
           const charObj = getEquippedCharacterObj();
@@ -336,7 +337,11 @@
         if (pvpBattle) renderPvpBattleUI();
       } catch (_) {
         for (let r = 0; r < rows; r++) {
-          entry.rowMetrics[r] = { zoom: 1.08, centerNorm: 0.48, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
+          entry.cellMetrics[r] = [];
+          for (let c = 0; c < cols; c++) {
+            entry.cellMetrics[r][c] = { zoom: 1.05, centerXNorm: 0.5, centerYNorm: 0.5, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
+          }
+          entry.rowMetrics[r] = entry.cellMetrics[r][0];
         }
         entry.ready = true;
       }
@@ -348,26 +353,34 @@
   function computeFrameBackground(asset, col, row) {
     const cols = Math.max(1, asset.meta?.cols || 1);
     const rows = Math.max(1, asset.meta?.rows || 1);
-    const xPct = cols > 1 ? (col / (cols - 1)) * 100 : 0;
-
-    if (rows <= 1) {
-      return { size: `${cols * 100}% 100%`, pos: `${xPct}% 0%` };
-    }
+    const safeCol = Math.max(0, Math.min(cols - 1, col));
+    const safeRow = Math.max(0, Math.min(rows - 1, row));
 
     const analysis = analyzeSpriteSheet(asset);
-    const metric = (analysis && analysis.ready && analysis.rowMetrics[row])
-      ? analysis.rowMetrics[row]
-      : { zoom: 1.08, centerNorm: 0.48 };
+    const metric = (analysis && analysis.ready && analysis.cellMetrics[safeRow]?.[safeCol])
+      ? analysis.cellMetrics[safeRow][safeCol]
+      : { zoom: 1.05, centerXNorm: 0.5, centerYNorm: 0.5 };
 
-    const zoom = metric.zoom;
-    const rowTop = row / rows;
-    const rowCenter = rowTop + (metric.centerNorm / rows);
-    const denom = 1 - (1 / (rows * zoom));
-    const rawYPct = denom > 0 ? ((rowCenter - (0.5 / (rows * zoom))) / denom) * 100 : 0;
-    const yPct = Math.max(0, Math.min(100, rawYPct));
+    const zX = cols > 1 ? metric.zoom : 1;
+    const zY = rows > 1 ? metric.zoom : 1;
+
+    // Clamp center so viewport never crosses into neighboring cells
+    const halfViewX = 0.5 / zX;
+    const halfViewY = 0.5 / zY;
+    const clampedCX = cols > 1 ? Math.max(halfViewX, Math.min(1 - halfViewX, metric.centerXNorm)) : 0.5;
+    const clampedCY = rows > 1 ? Math.max(halfViewY, Math.min(1 - halfViewY, metric.centerYNorm)) : 0.5;
+
+    const sheetCX = (safeCol + clampedCX) / cols;
+    const sheetCY = (safeRow + clampedCY) / rows;
+
+    const denomX = 1 - (1 / (cols * zX));
+    const denomY = 1 - (1 / (rows * zY));
+
+    const xPct = denomX > 0 ? Math.max(0, Math.min(100, ((sheetCX - (0.5 / (cols * zX))) / denomX) * 100)) : 0;
+    const yPct = denomY > 0 ? Math.max(0, Math.min(100, ((sheetCY - (0.5 / (rows * zY))) / denomY) * 100)) : 0;
 
     return {
-      size: `${cols * 100}% ${rows * zoom * 100}%`,
+      size: `${cols * zX * 100}% ${rows * zY * 100}%`,
       pos: `${xPct}% ${yPct}%`
     };
   }
