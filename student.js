@@ -304,8 +304,8 @@
             if (found && maxX > minX && maxY > minY) {
               const contentW = maxX - minX;
               const contentH = maxY - minY;
-              const zoomX = cols > 1 ? Math.max(1.14, Math.min(1.45, cellW / (contentW * 1.12))) : 1.0;
-              const zoomY = rows > 1 ? Math.max(1.06, Math.min(1.45, cellH / (contentH * 1.12))) : 1.0;
+              const zoomX = cols > 1 ? Math.max(0.95, Math.min(1.08, cellW / (contentW * 1.22))) : 1.0;
+              const zoomY = rows > 1 ? Math.max(0.95, Math.min(1.08, cellH / (contentH * 1.18))) : 1.0;
               const zoom = Math.min(zoomX, zoomY);
 
               const centerXNorm = (((minX + maxX) * 0.5) - (c * cellW)) / cellW;
@@ -797,6 +797,14 @@ function playCharacterVoice(asset) {
   }
 
   // --- 2. SYNCHRONIZED SPRITE SHEET ANIMATION LOOP ---
+  function setDynamicLungeDistance(attackerEl, targetEl) {
+if (!attackerEl || !targetEl) return;
+const aRect = attackerEl.getBoundingClientRect();
+const tRect = targetEl.getBoundingClientRect();
+const gap = Math.abs(tRect.left - aRect.left);
+const travel = Math.max(60, Math.floor(gap - (aRect.width * 0.42)));
+attackerEl.style.setProperty('--lunge-dist', ${travel}px);
+}
   function triggerHeroAction(rowIdx, frameSpeedMs, onComplete) {
     heroAnimRow = rowIdx;
     actionAnimFrame = 0;
@@ -981,6 +989,7 @@ function playCharacterVoice(asset) {
         const frameMs = isCrit ? 165 : 140;
 
         idleTurn = 'animating';
+        setDynamicLungeDistance(heroSprite, enemySprite);
         heroSprite.classList.add('lunge-right');
         playAnimeSFX('slash');
         if (isCrit && activeChar) playCharacterVoice(activeChar);
@@ -1006,6 +1015,7 @@ function playCharacterVoice(asset) {
       } else if (idleTurn === 'enemy') {
         const enemyDmg = Math.floor(enemy.reqCP * 0.95);
         idleTurn = 'animating';
+        setDynamicLungeDistance(enemySprite, heroSprite);
         enemySprite.classList.add('lunge-left');
 
         setTimeout(() => {
