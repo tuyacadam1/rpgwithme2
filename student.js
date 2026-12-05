@@ -2562,6 +2562,8 @@ rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
     if (isMy) pvpBattle.myActing = true;
     else pvpBattle.oppActing = true;
 
+    const targetEl = document.getElementById(isMy ? 'pvp-sprite-opp' : 'pvp-sprite-my');
+    setDynamicLungeDistance(spriteEl, targetEl);
     spriteEl.classList.add(isMy ? 'lunge-right' : 'lunge-left');
 
     let f = 0;
