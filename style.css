@@ -466,13 +466,13 @@ body {
 }
 
 .arena-sprite {
-  width: clamp(138px, 21vw, 256px);
-  height: clamp(138px, 21vw, 256px);
+  width: clamp(148px, 22vw, 270px);
+  height: clamp(148px, 22vw, 270px);
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  transition: transform 0.18s ease, filter 0.12s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
   z-index: 2;
-  clip-path: inset(0 7% 0 7%);
+  overflow: visible;
 }
 
 #pvp-sprite-opp,
@@ -547,17 +547,20 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* --- COMBAT ANIMATIONS --- */
+/* --- COMBAT ANIMATIONS (DASH TO ENEMY) --- */
 .lunge-right {
-  transform: translateX(clamp(42px, 7vw, 115px)) scale(1.08) !important;
+  transform: translateX(var(--lunge-dist, clamp(120px, 28vw, 360px))) scale(1.06) !important;
+  z-index: 10 !important;
 }
 
 .lunge-left {
-  transform: translateX(calc(-1 * clamp(42px, 7vw, 115px))) scale(1.08) !important;
+  transform: translateX(calc(-1 * var(--lunge-dist, clamp(120px, 28vw, 360px)))) scale(1.06) !important;
+  z-index: 10 !important;
 }
 
 #pvp-sprite-opp.lunge-left {
-  transform: translateX(calc(-1 * clamp(42px, 7vw, 115px))) scaleX(-1) scale(1.08) !important;
+  transform: translateX(calc(-1 * var(--lunge-dist, clamp(120px, 28vw, 360px)))) scaleX(-1) scale(1.06) !important;
+  z-index: 10 !important;
 }
 
 .hit-flash {
