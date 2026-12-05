@@ -256,7 +256,6 @@
     spriteBoundsCache[cacheKey] = entry;
 
     const img = new Image();
-    img.crossOrigin = "Anonymous";
     img.onload = () => {
       try {
         const w = img.naturalWidth || img.width;
@@ -280,8 +279,7 @@
           const rowData = ctx.getImageData(0, startY, w, rowH).data;
 
           for (let c = 0; c < cols; c++) {
-            // Trim 2px inward from cell borders so adjacent sprite bleed is ignored
-            const padX = cols > 1 ? 2 : 0;
+            const padX = cols > 1 ? Math.max(4, Math.floor(cellW * 0.04)) : 0;
             const padY = rows > 1 ? 2 : 0;
             const cStartX = Math.min(w - 1, Math.floor(c * cellW) + padX);
             const cEndX = Math.max(cStartX + 1, Math.min(w, Math.floor((c + 1) * cellW)) - padX);
@@ -306,9 +304,8 @@
             if (found && maxX > minX && maxY > minY) {
               const contentW = maxX - minX;
               const contentH = maxY - minY;
-              // Keep zoom >= 1.04 so adjacent columns/rows never bleed into the frame
-              const zoomX = cols > 1 ? Math.max(1.04, Math.min(1.45, cellW / (contentW * 1.12))) : 1.0;
-              const zoomY = rows > 1 ? Math.max(1.04, Math.min(1.45, cellH / (contentH * 1.12))) : 1.0;
+              const zoomX = cols > 1 ? Math.max(1.14, Math.min(1.45, cellW / (contentW * 1.12))) : 1.0;
+              const zoomY = rows > 1 ? Math.max(1.06, Math.min(1.45, cellH / (contentH * 1.12))) : 1.0;
               const zoom = Math.min(zoomX, zoomY);
 
               const centerXNorm = (((minX + maxX) * 0.5) - (c * cellW)) / cellW;
@@ -321,7 +318,7 @@
 
               entry.cellMetrics[r][c] = { zoom, centerXNorm, centerYNorm, faceCenterX, faceCenterY, faceZoom };
             } else {
-              entry.cellMetrics[r][c] = { zoom: 1.05, centerXNorm: 0.5, centerYNorm: 0.5, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
+              entry.cellMetrics[r][c] = { zoom: 1.14, centerXNorm: 0.5, centerYNorm: 0.5, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
             }
           }
           entry.rowMetrics[r] = entry.cellMetrics[r][0];
@@ -339,7 +336,7 @@
         for (let r = 0; r < rows; r++) {
           entry.cellMetrics[r] = [];
           for (let c = 0; c < cols; c++) {
-            entry.cellMetrics[r][c] = { zoom: 1.05, centerXNorm: 0.5, centerYNorm: 0.5, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
+            entry.cellMetrics[r][c] = { zoom: 1.14, centerXNorm: 0.5, centerYNorm: 0.5, faceCenterX: 0.5, faceCenterY: 0.28, faceZoom: 1.9 };
           }
           entry.rowMetrics[r] = entry.cellMetrics[r][0];
         }
@@ -359,7 +356,7 @@
     const analysis = analyzeSpriteSheet(asset);
     const metric = (analysis && analysis.ready && analysis.cellMetrics[safeRow]?.[safeCol])
       ? analysis.cellMetrics[safeRow][safeCol]
-      : { zoom: 1.05, centerXNorm: 0.5, centerYNorm: 0.5 };
+      : { zoom: 1.14, centerXNorm: 0.5, centerYNorm: 0.5 };
 
     const zX = cols > 1 ? metric.zoom : 1;
     const zY = rows > 1 ? metric.zoom : 1;
