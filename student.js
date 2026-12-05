@@ -798,13 +798,13 @@ function playCharacterVoice(asset) {
 
   // --- 2. SYNCHRONIZED SPRITE SHEET ANIMATION LOOP ---
   function setDynamicLungeDistance(attackerEl, targetEl) {
-if (!attackerEl || !targetEl) return;
-const aRect = attackerEl.getBoundingClientRect();
-const tRect = targetEl.getBoundingClientRect();
-const gap = Math.abs(tRect.left - aRect.left);
-const travel = Math.max(60, Math.floor(gap - (aRect.width * 0.42)));
-attackerEl.style.setProperty('--lunge-dist', ${travel}px);
-}
+    if (!attackerEl || !targetEl) return;
+    const aRect = attackerEl.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    const gap = Math.abs(tRect.left - aRect.left);
+    const travel = Math.max(60, Math.floor(gap - (aRect.width * 0.42)));
+    attackerEl.style.setProperty('--lunge-dist', `${travel}px`);
+  }
   function triggerHeroAction(rowIdx, frameSpeedMs, onComplete) {
     heroAnimRow = rowIdx;
     actionAnimFrame = 0;
@@ -2559,7 +2559,7 @@ rosterEl.innerHTML = hero.avatar.unlockedChars.map(u => {
       pvpActionTimers[side] = null;
     }
 
-    if (isMy) pvpBattle.myActing = true;
+   if (isMy) pvpBattle.myActing = true;
     else pvpBattle.oppActing = true;
 
     const targetEl = document.getElementById(isMy ? 'pvp-sprite-opp' : 'pvp-sprite-my');
